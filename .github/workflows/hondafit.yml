@@ -8,6 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Organizar
+        run: |
+          mkdir -p app/src/main/java/com/hondafit/launcher app/src/main/res/values
+          sed -i 's/^manifest/<manifest/' AndroidManifest.xml
+          sed -i 's/^resources>/<resources>/' styles.xml
+          mv app.gradle app/build.gradle
+          mv AndroidManifest.xml app/src/main/
+          mv styles.xml app/src/main/res/values/
+          mv MainActivity.java app/src/main/java/com/hondafit/launcher/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,3 +29,4 @@ jobs:
         with:
           name: HondaFitLauncher-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
