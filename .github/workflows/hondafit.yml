@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK Android 14
 on:
   workflow_dispatch:
   push:
@@ -8,9 +8,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Organizar
+      - name: Atualizar para Android 14
         run: |
           mkdir -p app/src/main/java/com/hondafit/launcher app/src/main/res/values
+          sed -i 's/targetSdk 28/targetSdk 34/' app.gradle
           sed -i 's/^manifest/<manifest/' AndroidManifest.xml
           sed -i 's/^resources>/<resources>/' styles.xml
           mv app.gradle app/build.gradle
@@ -27,6 +28,7 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: HondaFitLauncher-APK
+          name: HondaFitLauncher-Android14
           path: app/build/outputs/apk/debug/app-debug.apk
+
 
