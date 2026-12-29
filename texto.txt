@@ -1,0 +1,176 @@
+name: Build APK Visual Novo
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar Visual Novo Android 14
+        run: |
+          mkdir -p app/src/main/java/com/hondafit/launcher app/src/main/res/values
+          sed -i 's/targetSdk 28/targetSdk 34/' app.gradle
+          sed -i 's/^manifest/<manifest/' AndroidManifest.xml
+          sed -i 's/^resources>/<resources>/' styles.xml
+          mv app.gradle app/build.gradle
+          mv AndroidManifest.xml app/src/main/
+          mv styles.xml app/src/main/res/values/
+          python3 -c '
+          code = """package com.hondafit.launcher;
+          import android.app.Activity;
+          import android.content.*;
+          import android.graphics.*;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.*;
+          import android.provider.Settings;
+          import android.view.*;
+          import android.widget.*;
+          import java.text.SimpleDateFormat;
+          import java.util.*;
+
+          public class MainActivity extends Activity {
+              TextView c1, c2, dt, dw;
+              Handler h = new Handler(Looper.getMainLooper());
+              Locale br = new Locale("pt", "BR");
+              Runnable r = new Runnable() {
+                  public void run() {
+                      Date n = new Date();
+                      String t = new SimpleDateFormat("HH:mm", br).format(n);
+                      String d = new SimpleDateFormat("dd/MM/yyyy", br).format(n);
+                      String w = new SimpleDateFormat("EEEE", br).format(n);
+                      if (!w.isEmpty()) w = w.substring(0,1).toUpperCase(br) + w.substring(1);
+                      if (c1 != null) c1.setText(t);
+                      if (c2 != null) c2.setText(t);
+                      if (dt != null) dt.setText(d);
+                      if (dw != null) dw.setText(w);
+                      h.postDelayed(this, 1000);
+                  }
+              };
+              int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+              public void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  getWindow().getDecorView().setSystemUiVisibility(5894);
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setBackgroundColor(Color.rgb(5, 34, 78));
+
+                  LinearLayout top = new LinearLayout(this);
+                  top.setGravity(Gravity.CENTER_VERTICAL);
+                  top.setPadding(dp(22), dp(8), dp(22), dp(4));
+                  top.addView(txt("⌂", 24, Color.WHITE));
+                  top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+                  top.addView(txt("ᛒ   Wi-Fi   ", 15, Color.rgb(215, 230, 250)));
+                  c1 = txt("08:04", 18, Color.WHITE);
+                  top.addView(c1);
+                  TextView bk = txt("   |   ↩", 18, Color.WHITE);
+                  bk.setOnClickListener(v -> onBackPressed());
+                  top.addView(bk);
+                  root.addView(top);
+
+                  LinearLayout ban = new LinearLayout(this);
+                  ban.setGravity(Gravity.CENTER_VERTICAL);
+                  ban.setPadding(dp(28), dp(2), dp(36), dp(6));
+                  ban.addView(new CarView(this), new LinearLayout.LayoutParams(0, -1, 1.25f));
+                  LinearLayout lg = new LinearLayout(this);
+                  lg.setOrientation(LinearLayout.VERTICAL);
+                  lg.setGravity(Gravity.CENTER);
+                  TextView hn = txt("H O N D A", 21, Color.rgb(230, 32, 32));
+                  hn.setLetterSpacing(0.18f);
+                  lg.addView(hn);
+                  TextView ft = txt("Fit", 56, Color.WHITE);
+                  ft.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC));
+                  ft.setPadding(0, -dp(10), 0, 0);
+                  lg.addView(ft);
+                  ban.addView(lg, new LinearLayout.LayoutParams(0, -1, 1f));
+                  root.addView(ban, new LinearLayout.LayoutParams(-1, 0, 1.1f));
+
+                  LinearLayout row = new LinearLayout(this);
+                  row.setGravity(Gravity.CENTER);
+                  row.setPadding(dp(16), dp(4), dp(16), dp(12));
+                  card(row, "📻", "Rádio", "radio", Color.rgb(14, 112, 206));
+                  card(row, "ᛒ", "Bluetooth", "bluetooth", Color.rgb(18, 128, 224));
+                  card(row, "♫", "Música", "music", Color.rgb(136, 42, 196));
+                  card(row, "📍", "Maps", "maps", Color.rgb(18, 148, 122));
+                  card(row, "⚙", "Configurações", "settings", Color.rgb(212, 122, 12));
+                  root.addView(row, new LinearLayout.LayoutParams(-1, 0, 1.35f));
+
+                  LinearLayout dk = new LinearLayout(this);
+                  dk.setGravity(Gravity.CENTER_VERTICAL);
+                  dk.setPadding(dp(16), dp(6), dp(16), dp(6));
+                  dk.setBackgroundColor(Color.argb(195, 3, 9, 20));
+                  LinearLayout db = new LinearLayout(this);
+                  db.setOrientation(LinearLayout.VERTICAL);
+                  db.setGravity(Gravity.CENTER);
+                  db.setPadding(dp(8), 0, dp(16), 0);
+                  c2 = txt("08:04", 24, Color.WHITE);
+                  dt = txt("29/12/2026", 12, Color.rgb(210, 220, 235));
+                  dw = txt("Terça-feira", 12, Color.rgb(180, 195, 215));
+                  db.addView(c2); db.addView(dt); db.addView(dw);
+                  dk.addView(db);
+                  View dv = new View(this);
+                  dv.setBackgroundColor(Color.argb(90, 255, 255, 255));
+                  dk.addView(dv, new LinearLayout.LayoutParams(dp(1), dp(46)));
+                  dock(dk, "⊞", "Apps", "apps");
+                  dock(dk, "🎬", "Vídeo", "video");
+                  dock(dk, "🖼", "Galeria", "gallery");
+                  dock(dk, "🚗", "Info Veículo", "car");
+                  dock(dk, "🤖", "Android " + Build.VERSION.RELEASE, "android");
+                  root.addView(dk, new LinearLayout.LayoutParams(-1, dp(76)));
+                  setContentView(root);
+              }
+              void card(LinearLayout p, String ic, String lb, String k, int col) {
+                  LinearLayout c = new LinearLayout(this);
+                  c.setOrientation(LinearLayout.VERTICAL);
+                  c.setGravity(Gravity.CENTER);
+                  GradientDrawable g = new GradientDrawable();
+                  g.setColor(col); g.setCornerRadius(dp(16));
+                  g.setStroke(dp(2), Color.argb(150, 255, 255, 255));
+                  c.setBackground(g);
+                  TextView i = txt(ic, 42, Color.WHITE); i.setGravity(Gravity.CENTER); c.addView(i);
+                  TextView l = txt(lb, 16, Color.WHITE); l.setGravity(Gravity.CENTER); l.setPadding(dp(4), dp(10), dp(4), 0); c.addView(l);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
+                  lp.setMargins(dp(6), dp(2), dp(6), dp(2));
+                  p.addView(c, lp);
+                  c.setOnClickListener(v -> go(k));
+              }
+              void dock(LinearLayout p, String ic, String lb, String k) {
+                  LinearLayout b = new LinearLayout(this);
+                  b.setOrientation(LinearLayout.VERTICAL);
+                  b.setGravity(Gravity.CENTER);
+                  b.addView(txt(ic, 22, Color.WHITE));
+                  TextView l = txt(lb, 12, Color.rgb(225, 235, 245)); l.setPadding(0, dp(3), 0, 0); b.addView(l);
+                  p.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
+                  b.setOnClickListener(v -> go(k));
+              }
+              protected void onResume() { super.onResume(); h.post(r); }
+              protected void onPause() { super.onPause(); h.removeCallbacks(r); }
+              TextView txt(String s, int sz, int c) {
+                  TextView t = new TextView(this);
+                  t.setText(s); t.setTextSize(sz); t.setTextColor(c);
+                  t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                  return t;
+              }
+              void go(String k) {
+                  Intent i = null;
+                  if (k.equals("music")) i = new Intent("android.intent.action.MUSIC_PLAYER");
+                  else if (k.equals("maps")) { i = getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps"); if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.waze"); }
+                  else if (k.equals("bluetooth")) i = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+                  else if (k.equals("settings")) i = new Intent(Settings.ACTION_SETTINGS);
+                  else if (k.equals("apps")) i = new Intent(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS);
+                  else if (k.equals("gallery")) { i = new Intent(Intent.ACTION_VIEW); i.setType("image/*"); }
+                  else if (k.equals("video")) { i = new Intent(Intent.ACTION_VIEW); i.setType("video/*"); }
+                  else if (k.equals("android")) i = new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS);
+                  else { Toast.makeText(this, "Honda Fit • Ativo", Toast.LENGTH_SHORT).show(); return; }
+                  if (i != null) { try { startActivity(i); } catch (Exception e) { Toast.makeText(this, "App não encontrado.", Toast.LENGTH_SHORT).show(); } }
+              }
+              static class CarView extends View {
+                  Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  public CarView(Context c) { super(c); }
+                  protected void onDraw(Canvas c) {
+                      float w = getWidth(), h = getHeight();
+                      p.setColor(Color.argb(90, 0, 180, 255));
+                      c.drawOval(w*0.05f, h*0.72f, w*0.92f, h*0.92f, p);
+                      Path b = new Path();
