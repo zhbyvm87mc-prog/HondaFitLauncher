@@ -1,14 +1,15 @@
-name: Build APK Android 14
+name: Build APK Visual Novo
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Atualizar para Android 14
+      - name: Montar Visual Novo Android 14
         run: |
           mkdir -p app/src/main/java/com/hondafit/launcher app/src/main/res/values
           sed -i 's/targetSdk 28/targetSdk 34/' app.gradle
@@ -17,7 +18,7 @@ jobs:
           mv app.gradle app/build.gradle
           mv AndroidManifest.xml app/src/main/
           mv styles.xml app/src/main/res/values/
-          mv MainActivity.java app/src/main/java/com/hondafit/launcher/
+          mv texto.txt app/src/main/java/com/hondafit/launcher/MainActivity.java
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,7 +29,8 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: HondaFitLauncher-Android14
+          name: HondaFitLauncher-VisualNovo-Android14
           path: app/build/outputs/apk/debug/app-debug.apk
+
 
 
